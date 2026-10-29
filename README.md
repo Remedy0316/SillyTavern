@@ -2,6 +2,10 @@
 
 LLM Frontend for Power Users
 
+Docker builds use Node.js **24.22.2** on Alpine **3.23**, keeping the runtime
+predictable. 🌸 Update the pin in [Dockerfile](Dockerfile) for future security
+releases, then rebuild and redeploy.
+
 ## Optional Basic Auth Login Page
 
 For a separate Railway test project, follow the

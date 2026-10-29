@@ -16,6 +16,7 @@ labels may move slightly between Railway updates.
 | GitHub source | [Remedy0316/SillyTavern](https://github.com/Remedy0316/SillyTavern) |
 | Branch | `release` |
 | Build | Existing root [Dockerfile](Dockerfile) |
+| Docker runtime | Node.js `24.22.2` on Alpine `3.23` |
 | App port and domain target port | `8000` |
 | Persistent volume | A newly created volume mounted at `/home/node/app/data` |
 | Public URL | A newly generated Railway HTTPS domain |
