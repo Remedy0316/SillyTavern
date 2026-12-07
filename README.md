@@ -2,6 +2,9 @@
 
 LLM Frontend for Power Users
 
+Includes the [SillyTavern 1.19.1 security fixes](https://github.com/SillyTavern/SillyTavern/releases/tag/1.19.1),
+with this fork's custom login and PWA support kept cozy and intact. 🌸
+
 Docker builds use Node.js **24.22.2** on Alpine **3.23**, keeping the runtime
 predictable. 🌸 Update the pin in [Dockerfile](Dockerfile) for future security
 releases, then rebuild and redeploy.
