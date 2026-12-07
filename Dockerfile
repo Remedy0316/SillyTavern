@@ -1,4 +1,4 @@
-FROM node:24.22.2-alpine3.23
+FROM node:24.23.0-alpine3.23
 
 # Arguments
 ARG APP_HOME=/home/node/app
