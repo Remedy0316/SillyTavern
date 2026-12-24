@@ -2,12 +2,13 @@
 
 LLM Frontend for Power Users
 
-Includes the [SillyTavern 1.19.1 security fixes](https://github.com/SillyTavern/SillyTavern/releases/tag/1.19.1),
-with this fork's custom login and PWA support kept cozy and intact. 🌸
+[SillyTavern 1.20.1](https://github.com/SillyTavern/SillyTavern/releases/tag/1.20.1)
+is here, with our little login page and home-screen app along for the ride. 🌸
+The [Dockerfile](Dockerfile) pins Node.js **24.24.0** on Alpine **3.24**.
 
-Docker builds use Node.js **24.23.0** on Alpine **3.23**, keeping the runtime
-predictable. 🌸 Update the pin in [Dockerfile](Dockerfile) for future security
-releases, then rebuild and redeploy.
+**Coming from 1.19?** Back up your lorebooks before updating. Once you save
+World Info filters in 1.20, 1.19 can't read the new format. Check the
+[proxy settings](RAILWAY-DEPLOY.md#login-rate-limits) too.
 
 ## Optional Basic Auth Login Page
 
@@ -52,15 +53,15 @@ To enable the page on Railway, set:
 SILLYTAVERN_BASICAUTHLOGINPAGE=true
 SILLYTAVERN_BASICAUTHLOGINSECURECOOKIE=true
 SILLYTAVERN_RATELIMITING_PREFERREALIPHEADER=true
+SILLYTAVERN_FORWARDEDHEADERS_REQUIRETRUSTEDPROXY=true
 SILLYTAVERN_FORWARDEDHEADERS_XREALIP=true
 SILLYTAVERN_FORWARDEDHEADERS_XFORWARDEDFOR=false
 SILLYTAVERN_FORWARDEDHEADERS_CFCONNECTINGIP=false
 ```
 
-The last four lines give each visitor a separate failed-login counter, using the
-`X-Real-IP` header that Railway's edge sets. Without them, all visitors share
-Railway's proxy address, so a few wrong guesses from anyone lock everyone out
-for a minute.
+Since 1.20, only trusted proxies can supply `X-Real-IP`. By default only loopback
+is trusted. Visitors behind the same unlisted proxy share a failed-login counter.
+See [login rate limits](RAILWAY-DEPLOY.md#login-rate-limits) for setup.
 
 The existing `listen` and `basicAuthMode` settings must be enabled, and
 `enableUserAccounts` and `perUserBasicAuth` must remain disabled. Unsupported
@@ -103,8 +104,8 @@ enabling global proxy trust. For loopback-only HTTP testing, explicitly set
 - Failed form and Basic-header attempts share `rateLimiting.basicAuthMaxAttempts`
 	(default: five per minute). This mode requires a positive integer. Attempts
 	are counted per socket IP by default. With `rateLimiting.preferRealIpHeader`
-	enabled, they are counted per client IP from the headers enabled under
-	`forwardedHeaders`, the same as upstream Basic Auth. Enable only headers your
+	enabled, a trusted proxy's forwarded client IP is included in the counter
+	key, the same as upstream Basic Auth. Enable only headers your
 	proxy overwrites (on Railway, `X-Real-IP`). Platform-level rate limiting is recommended
 	for additional protection against public traffic and denial of service.
 - This mode is intended for one running ST instance. Multiple replicas would

@@ -16,7 +16,7 @@ labels may move slightly between Railway updates.
 | GitHub source | [Remedy0316/SillyTavern](https://github.com/Remedy0316/SillyTavern) |
 | Branch | `release` |
 | Build | Existing root [Dockerfile](Dockerfile) |
-| Docker runtime | Node.js `24.23.0` on Alpine `3.23` |
+| Docker runtime | Node.js `24.24.0` on Alpine `3.24` |
 | App port and domain target port | `8000` |
 | Persistent volume | A newly created volume mounted at `/home/node/app/data` |
 | Public URL | A newly generated Railway HTTPS domain |
@@ -84,6 +84,7 @@ SILLYTAVERN_SSL_ENABLED=false
 SILLYTAVERN_BROWSERLAUNCH_ENABLED=false
 SILLYTAVERN_RATELIMITING_BASICAUTHMAXATTEMPTS=5
 SILLYTAVERN_RATELIMITING_PREFERREALIPHEADER=true
+SILLYTAVERN_FORWARDEDHEADERS_REQUIRETRUSTEDPROXY=true
 SILLYTAVERN_FORWARDEDHEADERS_XREALIP=true
 SILLYTAVERN_FORWARDEDHEADERS_XFORWARDEDFOR=false
 SILLYTAVERN_FORWARDEDHEADERS_CFCONNECTINGIP=false
@@ -130,12 +131,8 @@ password, never with the hash. No chat, character, or volume migration is needed
   browser sends the authentication cookie only over HTTPS.
 - ST's normal CSRF protection remains enabled. There is no need to enable a
   security override, global proxy trust, or permissive CORS for this setup.
-- `SILLYTAVERN_RATELIMITING_PREFERREALIPHEADER=true` gives each visitor their
-  own failed-login counter. Without it, every request arrives from Railway's
-  proxy address, so five wrong guesses from anyone lock out everyone, including
-  you, for a minute. Railway's edge sets `X-Real-IP` to the client's address, so
-  only that header is enabled; `X-Forwarded-For` and `CF-Connecting-IP` are
-  turned off because a client can supply them itself.
+- The login limiter uses `X-Real-IP` only when the connecting proxy is trusted.
+  See [login rate limits](#login-rate-limits) below.
 - The session lifetime is seven days, measured from login. Restarting or
   redeploying the server also ends all login-page sessions.
 
@@ -143,6 +140,24 @@ For an initial login/UI test, you can optionally prevent automatic downloads of
 local AI models by adding `SILLYTAVERN_EXTENSIONS_MODELS_AUTODOWNLOAD=false`.
 This does not affect authentication, but local model-backed extension features
 may need those downloads later.
+
+### Login Rate Limits
+
+In 1.20, only loopback proxies are trusted by default. If the logs say
+`Ignored the forwarded client address`, visitors behind that proxy share
+the five-attempt limit for one minute. Login still works.
+
+For a reverse proxy with a verified, stable address, set
+`SILLYTAVERN_FORWARDEDHEADERS_TRUSTEDPROXIES` to a JSON array of its IP
+addresses or dedicated CIDR ranges. For example, replace the documentation
+address in `["192.0.2.10"]` with your proxy's actual address. This replaces
+the default list. Redeploy and check that the warning clears for that proxy.
+
+[Railway's public edge](https://station.railway.com/questions/railway-https-ingress-stable-proxy-cid-a5975383)
+overwrites `X-Real-IP` but has no stable published proxy range. A single
+observed address can change. If you can't verify the proxy, keep the shared
+limit. Trusting every peer would let direct connections from private services
+or a TCP proxy supply their own client IP.
 
 ## 4. Attach a New Persistent Volume
 
@@ -334,7 +349,7 @@ outgoing requests to private IP addresses, to reduce SSRF exposure. For a test
 instance that only uses public API providers, consider these additional values:
 
 ```dotenv
-SILLYTAVERN_PRIVATEADDRESSWHITELIST_ENABLED=true
+SILLYTAVERN_PRIVATEADDRESSWHITELIST_MODE=true
 SILLYTAVERN_PRIVATEADDRESSWHITELIST_ALLOWUNRESOLVEDHOSTS=false
 SILLYTAVERN_PRIVATEADDRESSWHITELIST_ALLOWEDRANGES=[]
 ```
@@ -344,15 +359,9 @@ example. If you later connect to a backend on a Railway private network, allow
 only the specific private destinations you need and retest. This outbound filter
 is different from the incoming `SILLYTAVERN_WHITELISTMODE` setting in Step 3.
 
-The form-login rate limiter keys failed attempts by the `X-Real-IP` header that
-Railway's edge sets, as configured in Step 3. If you remove
-`SILLYTAVERN_RATELIMITING_PREFERREALIPHEADER=true`, it falls back to the socket
-IP, which is Railway's proxy for every visitor, so all visitors share one limit.
-Only enable forwarding headers that your proxy sets itself; do not enable
-`X-Forwarded-For` or `CF-Connecting-IP` unless a proxy in front of ST overwrites
-them. Keep the limiter enabled, and consider Railway edge protections where available
-for additional protection against abusive traffic. Authentication cannot prevent
-all denial-of-service attempts or undo a stolen session cookie.
+The default `auto` mode enables the filter when listening on the network or
+using accounts. In Docker, it also allows the host and container networks.
+Check your private backends before switching to the stricter settings above.
 
 ## 12. Rollback and Finish Testing
 
