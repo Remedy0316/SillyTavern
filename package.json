@@ -116,7 +116,7 @@
         "type": "git",
         "url": "https://github.com/SillyTavern/SillyTavern.git"
     },
-    "version": "1.20.1",
+    "version": "1.20.2",
     "scripts": {
         "hash-password": "node src/hash-password.js",
         "init": "node src/server-init.js",

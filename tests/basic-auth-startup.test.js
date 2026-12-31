@@ -40,7 +40,8 @@ test.each([
     // execFile's timeout kills and waits for this exact child if startup unexpectedly hangs.
     const result = await run(process.execPath, ['server.js', '--configPath', path.join(fixture, 'config.yaml'),
         '--dataRoot', path.join(fixture, 'data'), '--listen', 'true', '--basicAuthMode', 'true',
-        '--browserLaunchEnabled', 'false', '--port', '0'], { cwd: root, env, timeout: 15000, windowsHide: true });
+        '--browserLaunchEnabled', 'false', '--port', '0'], { cwd: root, env, timeout: 15000, windowsHide: true }).catch(error => error);
+    expect(result.code).toBe(1);
     expect(result.stderr).toContain(expected);
     expect(result.stdout).not.toContain('SillyTavern is listening');
     expect(result.stderr).not.toContain('old-test-password');
