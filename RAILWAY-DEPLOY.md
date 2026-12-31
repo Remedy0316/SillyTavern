@@ -16,7 +16,7 @@ labels may move slightly between Railway updates.
 | GitHub source | [Remedy0316/SillyTavern](https://github.com/Remedy0316/SillyTavern) |
 | Branch | `release` |
 | Build | Existing root [Dockerfile](Dockerfile) |
-| Docker runtime | Node.js `24.24.0` on Alpine `3.24` |
+| Docker runtime | Node.js `24.24.0` from Alpine `3.23` packages |
 | App port and domain target port | `8000` |
 | Persistent volume | A newly created volume mounted at `/home/node/app/data` |
 | Public URL | A newly generated Railway HTTPS domain |
@@ -227,8 +227,9 @@ ST feature, the persistence of your data, or the strength of your password.
 
 1. Review Railway's staged changes and deploy the test service. If everything is
    already applied, use **Deploy Latest Commit**.
-2. In the build logs, confirm Railway is using the detected Dockerfile. It should
-   install dependencies and compile the frontend.
+2. In the build logs, confirm Railway is using the detected Dockerfile. The build
+   checks Argon2id and atomic file writes with temporary data before compiling
+   the frontend. Railway may reuse a cached layer for this step.
 3. In the runtime logs, look for ST listening on port **8000**, on **0.0.0.0**
    for IPv4. The selected data root should be `/home/node/app/data`.
 4. Confirm the deployment becomes healthy/active and is not repeatedly restarting.

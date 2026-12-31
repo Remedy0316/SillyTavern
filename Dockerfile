@@ -1,11 +1,15 @@
-FROM node:24.24.0-alpine3.24
+# Alpine 3.23 avoids the positioned write failure on older Linux hosts (#6551).
+FROM alpine:3.23
 
 # Arguments
 ARG APP_HOME=/home/node/app
+ENV NODE_VERSION=24.24.0
 
-# Install system dependencies
-# "Don't rely on the base image for tools; if you call it, you install it." ;)
-RUN apk add --no-cache gcompat tini git git-lfs su-exec shadow dos2unix
+# Keep the same account and volume ownership as the official Node image.
+RUN addgroup -g 1000 node && \
+  adduser -D -u 1000 -G node -s /bin/sh node && \
+  apk add --no-cache "nodejs~${NODE_VERSION}" npm icu-data-full \
+    gcompat tini git git-lfs su-exec shadow dos2unix
 
 # Create app directory and set ownership
 WORKDIR ${APP_HOME}
@@ -29,8 +33,9 @@ RUN \
   chown -R node:node config data plugins public/scripts/extensions/third-party backups && \
   ln -s "./config/config.yaml" "config.yaml"
 
-# Pre-compile public libraries
+# Check the native login module and atomic writes before compiling the frontend.
 RUN \
+  su-exec node:node node ./docker/check-runtime.js && \
   echo "*** Run Webpack ***" && \
   node "./docker/build-lib.js"
 

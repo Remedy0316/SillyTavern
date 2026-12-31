@@ -6,9 +6,8 @@ Sign in through our little login page and open
 [SillyTavern 1.20.2](https://github.com/SillyTavern/SillyTavern/releases/tag/1.20.2)
 right from your home screen. 🌸
 
-Our [Dockerfile](Dockerfile) keeps Node.js **24.24.0** on Alpine **3.24**.
-On Docker hosts running Linux kernels older than 6.9,
-[saving chats and settings can fail](https://github.com/SillyTavern/SillyTavern/issues/6551).
+Our [Dockerfile](Dockerfile) runs Node.js **24.24.0** on Alpine **3.23** to avoid
+[a chat and settings save issue on older Linux hosts](https://github.com/SillyTavern/SillyTavern/issues/6551).
 
 **Coming from 1.19?** Back up your lorebooks before updating. Once you save
 World Info filters in 1.20, 1.19 can't read the new format. Check the
